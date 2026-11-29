@@ -1,0 +1,109 @@
+type,option,member,section,span_m,clear_m,pct_in_wall
+beam,rcc,A1-B1,230x450,4.79,2.42,20
+beam,rcc,B1-C1,band 900x275,6.4,2.6,5
+beam,rcc,C1-D1,230x450,3.96,2.42,50
+beam,rcc,A2-B2,230x450,4.79,2.42,8
+beam,rcc,B2-C2,band 900x275,6.4,2.6,0
+beam,rcc,C2-D2,230x450,3.96,2.42,10
+beam,rcc,A3-B3,230x450,4.79,2.42,0
+beam,rcc,B3-C3,band 900x275,6.4,2.6,0
+beam,rcc,A4-B4,230x450,4.79,2.42,0
+beam,rcc,B4-C4,band 900x275,6.4,2.6,78
+beam,rcc,A5-B5,230x450,4.79,2.42,0
+beam,rcc,B5-C5,band 900x275,6.4,2.6,0
+beam,rcc,C5-D5,230x450,3.96,2.42,10
+beam,rcc,A6-B6,230x450,4.79,2.42,8
+beam,rcc,B6-C6,band 900x275,6.4,2.6,12
+beam,rcc,C6-D6,230x450,3.96,2.42,100
+beam,rcc,A1-A2,230x450,5.27,2.42,78
+beam,rcc,A2-A3,230x450,5.27,2.42,62
+beam,rcc,A3-A4,230x450,5.27,2.42,32
+beam,rcc,A4-A5,230x450,5.27,2.42,58
+beam,rcc,A5-A6,230x450,5.52,2.42,2
+beam,rcc,B1-B2,230x450,5.27,2.42,78
+beam,rcc,B2-B3,230x450,5.27,2.42,82
+beam,rcc,B3-B4,230x450,5.27,2.42,100
+beam,rcc,B4-B5,230x450,5.27,2.42,82
+beam,rcc,B5-B6,230x450,5.52,2.42,2
+beam,rcc,C1-C2,230x450,5.27,2.42,80
+beam,rcc,C2-C3,230x450,5.27,2.42,38
+beam,rcc,C4-C5,230x450,5.27,2.42,80
+beam,rcc,C5-C6,230x450,5.52,2.42,38
+beam,rcc,D1-D2,230x450,5.27,2.42,48
+beam,rcc,D2-D3,230x450,5.27,2.42,50
+beam,rcc,D4-D5,230x450,5.27,2.42,52
+beam,rcc,D5-D6,230x450,5.52,2.42,52
+col,rcc,A1,rcc,,,0
+col,rcc,A2,rcc,,,43
+col,rcc,A3,rcc,,,0
+col,rcc,A4,rcc,,,0
+col,rcc,A5,rcc,,,43
+col,rcc,A6,rcc,,,0
+col,rcc,B1,rcc,,,46
+col,rcc,B2,rcc,,,0
+col,rcc,B3,rcc,,,29
+col,rcc,B4,rcc,,,29
+col,rcc,B5,rcc,,,29
+col,rcc,B6,rcc,,,0
+col,rcc,C1,rcc,,,36
+col,rcc,C2,rcc,,,29
+col,rcc,C5,rcc,,,29
+col,rcc,C6,rcc,,,50
+col,rcc,D1,rcc,,,64
+col,rcc,D2,rcc,,,29
+col,rcc,D5,rcc,,,29
+col,rcc,D6,rcc,,,71
+beam,steel,A1-B1,ISMB 250,4.79,2.48,20
+beam,steel,B1-C1,ISMB 300,6.4,2.43,5
+beam,steel,C1-D1,ISMB 200,3.96,2.52,50
+beam,steel,A2-B2,ISMB 250,4.79,2.48,8
+beam,steel,B2-C2,ISMB 300,6.4,2.43,0
+beam,steel,C2-D2,ISMB 200,3.96,2.52,10
+beam,steel,A3-B3,ISMB 250,4.79,2.48,0
+beam,steel,B3-C3,ISMB 300,6.4,2.43,0
+beam,steel,A4-B4,ISMB 250,4.79,2.48,0
+beam,steel,B4-C4,ISMB 300,6.4,2.43,78
+beam,steel,A5-B5,ISMB 250,4.79,2.48,0
+beam,steel,B5-C5,ISMB 300,6.4,2.43,0
+beam,steel,C5-D5,ISMB 200,3.96,2.52,10
+beam,steel,A6-B6,ISMB 250,4.79,2.48,8
+beam,steel,B6-C6,ISMB 300,6.4,2.43,12
+beam,steel,C6-D6,ISMB 200,3.96,2.52,100
+beam,steel,A1-A2,ISMB 250,5.27,2.48,78
+beam,steel,A2-A3,ISMB 250,5.27,2.48,62
+beam,steel,A3-A4,ISMB 250,5.27,2.48,32
+beam,steel,A4-A5,ISMB 250,5.27,2.48,58
+beam,steel,A5-A6,ISMB 250,5.52,2.48,2
+beam,steel,B1-B2,ISMB 250,5.27,2.48,78
+beam,steel,B2-B3,ISMB 250,5.27,2.48,82
+beam,steel,B3-B4,ISMB 250,5.27,2.48,100
+beam,steel,B4-B5,ISMB 250,5.27,2.48,82
+beam,steel,B5-B6,ISMB 250,5.52,2.48,2
+beam,steel,C1-C2,ISMB 250,5.27,2.48,80
+beam,steel,C2-C3,ISMB 250,5.27,2.48,38
+beam,steel,C4-C5,ISMB 250,5.27,2.48,80
+beam,steel,C5-C6,ISMB 250,5.52,2.48,38
+beam,steel,D1-D2,ISMB 250,5.27,2.48,48
+beam,steel,D2-D3,ISMB 250,5.27,2.48,50
+beam,steel,D4-D5,ISMB 250,5.27,2.48,52
+beam,steel,D5-D6,ISMB 250,5.52,2.48,52
+col,steel,A1,st,,,0
+col,steel,A2,st,,,100
+col,steel,A3,rcc,,,0
+col,steel,A4,rcc,,,0
+col,steel,A5,st,,,100
+col,steel,A6,st,,,0
+col,steel,B1,st,,,64
+col,steel,B2,st,,,0
+col,steel,B3,rcc,,,29
+col,steel,B4,rcc,,,29
+col,steel,B5,st,,,71
+col,steel,B6,st,,,0
+col,steel,C1,st,,,32
+col,steel,C2,st,,,57
+col,steel,C5,st,,,57
+col,steel,C6,st,,,71
+col,steel,D1,st,,,64
+col,steel,D2,st,,,86
+col,steel,D5,st,,,86
+col,steel,D6,st,,,86

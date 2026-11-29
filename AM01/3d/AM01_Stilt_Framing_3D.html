@@ -1,0 +1,434 @@
+<title>AM01 Stilt and Frame 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a structural coordination sheet for the engineer, MEP and client
+   IDEA a drawing-office model: grid bubbles, member tags, a schedule beside it
+   PICTURE the live 3D model of stilt S3 with the framing grid running to the roof
+   COLOUR white sheet, ink, concrete warm grey, steel blue, signal coral for flags
+   TYPE Inter Tight 700 + Inter
+   LAYOUT title and switches across the top, model full width, schedule and flags below in two columns; stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15181c,#e8eaed);--mute:light-dark(#5b6168,#a2a8b0);--rule:light-dark(#dde0e4,#2c3036);--panel:light-dark(#f4f5f6,#1b1e22);--stage:light-dark(#eef0f1,#181b1f);--rc:#a8a296;--steel:#2f6db5;--flag:#e0523d;--ok:#2f8a57}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121417}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:20px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.head{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between;padding-bottom:12px}
+h1{font:700 clamp(26px,3.4vw,40px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{font:600 14px Inter,sans-serif;border:0;background:transparent;color:var(--ink);padding:10px 14px;min-height:40px;cursor:pointer}
+.seg button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button.st[aria-pressed=true]{background:var(--steel);color:#fff}
+.stagewrap{position:relative;height:min(74vh,820px);min-height:440px;background:var(--stage);border-block:1px solid var(--rule)}
+#stage{position:absolute;inset:0}
+#stage canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-50%);font:600 11.5px Inter,sans-serif;white-space:nowrap;padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--ink)}
+.lb.g{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;padding:0;font-size:12px;background:var(--bg)}
+.lb.m{color:var(--steel);font-weight:600}
+.lb.f{color:#fff;background:var(--flag)}
+.tools{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--rule);font-size:13px;max-width:calc(100% - 24px)}
+.tools label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.cams{position:absolute;right:12px;top:12px}
+.hint{position:absolute;right:12px;bottom:12px;font-size:12px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
+h2{font:700 20px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 10px;letter-spacing:-.01em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:1px solid var(--ink);padding:6px 8px 6px 0}
+td{border-bottom:1px solid var(--rule);padding:6px 8px 6px 0;vertical-align:top}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:0 0 18px}
+.fg{border-top:2px solid var(--ink);padding-top:6px}
+.fg b{display:block;font:700 24px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.fg span{font-size:13px;color:var(--mute)}
+ol{padding-left:20px;margin:0}
+ol li{margin-bottom:8px}
+.fl{color:var(--flag);font-weight:600}
+.note{color:var(--mute);font-size:13px;margin-top:14px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.stagewrap{height:64vh;min-height:380px}.hint{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+</style>
+
+<div class="band head">
+  <div>
+    <h1>AM01 stilt S3 and framing grid in 3D</h1>
+    <p class="sub">2 × 3BHK, stilt + F1–F3. A 4 × 6 grid set out from the parking bays: 230 columns sit in the strips between bay pairs and run up to the roof. Switch between an all-RCC frame and steel above an RCC F1 plate. Dimensions in metres; X from the W building line, Y from the rear line.</p>
+  </div>
+  <div class="ctrls">
+    <div class="seg" role="group" aria-label="View">
+      <button id="v-stilt" aria-pressed="false">Stilt</button>
+      <button id="v-frame" aria-pressed="false">Frame</button>
+      <button id="v-both" aria-pressed="true">Stilt + frame</button>
+    </div>
+    <div class="seg" role="group" aria-label="Framing option">
+      <button id="o-rcc" aria-pressed="true">Concrete</button>
+      <button id="o-steel" class="st" aria-pressed="false">Steel</button>
+    </div>
+  </div>
+</div>
+
+<div class="stagewrap">
+  <div id="stage"></div>
+  <div id="labels"></div>
+  <div class="seg cams" role="group" aria-label="Camera">
+    <button id="c-axo">3D</button><button id="c-top">Plan</button><button id="c-front">Road side</button>
+  </div>
+  <div class="tools">
+    <label><input type="checkbox" id="t-lab" checked> Labels</label>
+    <label><input type="checkbox" id="t-grid" checked> Grid</label>
+    <label><input type="checkbox" id="t-slab" checked> Slabs</label>
+    <label><input type="checkbox" id="t-stk" checked> Service stacks</label>
+    <label><input type="checkbox" id="t-car" checked> Cars</label>
+  </div>
+  <div class="hint">Drag to orbit · right-drag to pan · scroll to zoom</div>
+</div>
+
+<div class="band grid2">
+  <section>
+    <h2 id="sch-h">Concrete frame: member schedule</h2>
+    <div class="figs" id="figs"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Member</th><th>Where</th><th>Size</th><th>Span / height</th></tr></thead><tbody id="sch"></tbody></table></div>
+    <p class="note">Indicative sizes for coordination, to be confirmed by the engineer of record. Steel sizes follow sheet AM01_SteelFrame_v2d02; RCC band 900 × 275 follows the same sheet.</p>
+  </section>
+  <section>
+    <h2>Grid set-out and open points</h2>
+    <div class="scroll"><table><thead><tr><th>Line</th><th class="n">This grid</th><th class="n">Frame sheet v2d02</th><th class="n">Move</th></tr></thead><tbody id="gridtab"></tbody></table></div>
+    <h2 style="margin-top:22px">To confirm</h2>
+    <ol>
+      <li><span class="fl">Stilt headroom.</span> RMP 2031 7.1.3(c) needs 2.40 m clear in parking. With F1 at +2.665 that leaves 265 mm for the whole F1 plate, so it has to be a flat plate with 1200 × 265 band beams. The 6.43 m B–C span on a 265 band is tight: the engineer should check post-tensioning, or the levels.</li>
+      <li><span class="fl">Grid moves on the floors.</span> Lines 2, 3, 5, B and C shift by 0.16–0.38 m from the v2d02 frame sheet so that columns land in the bay strips. B now sits in the 4.87 W wall and C in the 11.35 wall. Lines 2, 3 and 5 still need checking against the bath and bedroom walls.</li>
+      <li><span class="fl">Irregular points on the floors.</span> v2d02 had D1 set back to Y 1.75, A6 at X 1.31 and an extra C7. Here they're regularised to the grid, so the NE notch and the SW corner need a cantilever or an upturn.</li>
+      <li>Columns at C1–C6 keep the 5.50 m aisle clear: their faces are at X 11.00, and the aisle runs from 5.50 to 11.00.</li>
+      <li>Lift core walls run from line 3 to line 4. The lift vendor still has to confirm the 90° second opening at the stilt.</li>
+      <li>The UG sump sits under the aisle end: the slab over it needs to be traffic-rated, and the footings for B1/C1 must clear the tank walls.</li>
+    </ol>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const T = THREE;
+const W = 15.37, D = 26.83;                 // building footprint
+const PL = {x0:-1.46, x1:16.83, z0:-2.68, z1:30.85}; // plot
+const LV = {F1:2.665, F2:5.58, F3:8.495, R:11.41};
+const GX = {A:0.115, B:4.90, C:11.30, D:15.255};
+const GZ = [0.115, 5.385, 10.655, 15.925, 21.195, 26.715];
+const OLDX = {A:0.10, B:4.53, C:11.17, D:15.30};
+const OLDZ = [0.10, 5.57, 11.04, 15.93, 21.36, 26.83];
+const CORE = new Set(['C3','C4','D3','D4']);
+const BLADES = new Set(['A3','A4','B3','B4']);
+const XS = Object.keys(GX);
+
+const stageEl = document.getElementById('stage');
+const labelsEl = document.getElementById('labels');
+const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+
+const renderer = new T.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+stageEl.appendChild(renderer.domElement);
+const scene = new T.Scene();
+const cam = new T.PerspectiveCamera(38,1,0.1,500);
+const ctl = new T.OrbitControls(cam, renderer.domElement);
+ctl.enableDamping = true;
+ctl.target.set(W/2, 3, D/2);
+
+scene.add(new T.HemisphereLight(0xffffff, 0x9a9488, 0.75));
+const sun = new T.DirectionalLight(0xffffff, 0.75);
+sun.position.set(-18, 30, -10);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:1,far:90});
+scene.add(sun);
+
+const G = {stilt:new T.Group(), cars:new T.Group(), stacks:new T.Group(), grid:new T.Group(), struct:new T.Group(), slabs:new T.Group()};
+Object.values(G).forEach(g => scene.add(g));
+
+const matCache = {};
+function mat(c, o){ const k = c+'|'+(o??1); if(!matCache[k]) matCache[k] = new T.MeshStandardMaterial({color:c, roughness:.85, metalness:0, transparent:(o??1)<1, opacity:o??1, depthWrite:(o??1)>=.6}); return matCache[k]; }
+// axis-aligned box from x0..x1, y0..y1, z0..z1
+function box(g, x0,x1, y0,y1, z0,z1, color, o){
+  const m = new T.Mesh(new T.BoxGeometry(Math.abs(x1-x0)||.01, Math.abs(y1-y0)||.01, Math.abs(z1-z0)||.01), mat(color,o));
+  m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+  m.castShadow = (o??1) >= .9; m.receiveShadow = true;
+  g.add(m); return m;
+}
+function edges(g, m, color){ const e = new T.LineSegments(new T.EdgesGeometry(m.geometry), new T.LineBasicMaterial({color, transparent:true, opacity:.55})); e.position.copy(m.position); g.add(e); }
+function room(x0,x1,z0,z1,h,color,o){ const m = box(G.stilt,x0,x1,0.01,h,z0,z1,color,o); edges(G.stilt,m,0x4a4a4a); return m; }
+function line(g, pts, color, dashed){
+  const geo = new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p)));
+  const m = dashed ? new T.LineDashedMaterial({color, dashSize:.6, gapSize:.35}) : new T.LineBasicMaterial({color});
+  const l = new T.Line(geo, m); if(dashed) l.computeLineDistances(); g.add(l); return l;
+}
+
+// ---------- labels ----------
+const labels = [];
+function label(text, p, cls, group){ const el = document.createElement('div'); el.className = 'lb ' + (cls||''); el.textContent = text; labelsEl.appendChild(el); labels.push({el, v:new T.Vector3(...p), group}); return el; }
+
+// ---------- ground and plot ----------
+box(G.stilt, PL.x0,PL.x1, -0.3,0, PL.z0,PL.z1, 0xd9d4c7);                 // plot ground
+box(G.stilt, 0,W, 0,0.012, 0,D, 0xc9c5bd);                                 // stilt slab
+// compound wall with gates (car gate 5.5-11.0, pedestrian 11.2-12.4, service gate in E setback)
+const CW = 0x8c8577, ch = 1.5, t = .2;
+box(G.stilt, PL.x0,PL.x1, 0,ch, PL.z0,PL.z0+t, CW);
+box(G.stilt, PL.x0,PL.x0+t, 0,ch, PL.z0,PL.z1, CW);
+box(G.stilt, PL.x1-t,PL.x1, 0,ch, PL.z0,PL.z1-1.6, CW);
+box(G.stilt, PL.x0,5.5, 0,ch, PL.z1-t,PL.z1, CW);
+box(G.stilt, 12.4,PL.x1, 0,ch, PL.z1-t,PL.z1, CW);
+label('Road (SSW), about 12 m', [W/2,0,PL.z1+2.5], '', 'stilt');
+
+// parking: 10 bays 2.52 x 5.5 in the W row, two per grid bay
+const bayZ = [];
+for(let i=0;i<5;i++){ const z0 = GZ[i] + (i===0?0.115:0.115); bayZ.push(z0, z0+2.52); }
+const paint = 0xf4f1ea;
+bayZ.forEach((z0,i) => {
+  const n = 10 - i, z1 = z0 + 2.52;
+  box(G.stilt, 0.05,5.5, 0.013,0.016, z0+.03,z0+.08, paint);
+  box(G.stilt, 0.05,5.5, 0.013,0.016, z1-.08,z1-.03, paint);
+  const ev = n===4||n===5, vis = n===1;
+  if(ev||vis) box(G.stilt, 0.3,5.2, 0.014,0.017, z0+.2,z1-.2, ev?0x7bc08f:0x9fb8e0, .6);
+  label('P'+n+(ev?' EV':vis?' V':''), [2.75,0.2,(z0+z1)/2], '', 'stilt');
+  // car
+  const c = [0x6e7b8b,0xb24a3c,0xd7d4cc,0x3c4651,0x8aa0b0][i%5];
+  const zc = (z0+z1)/2;
+  box(G.cars, 0.55,4.85, 0.18,0.95, zc-.9,zc+.9, c);
+  box(G.cars, 1.6,3.9, 0.95,1.45, zc-.78,zc+.78, 0x2c333b, .9);
+});
+box(G.stilt, 5.5,11.0, 0.012,0.014, 0,D, 0xbdb8ae); // aisle
+label('Aisle 5.50 clear, two-way', [8.25,0.2,13], '', 'stilt');
+// painted lane and walkway
+box(G.stilt, 9.8,11.0, 0.013,0.016, 9.3,15.9, 0x9fd3a4, .7);
+box(G.stilt, 11.2,12.5, 0.013,0.15, 15.9,D, 0xa9d4ad);
+label('Walkway 1.2', [11.85,0.4,24], '', 'stilt');
+
+// E strip rooms (heights 2.40 to the soffit)
+const H = 2.40;
+room(11.0,13.6, 0.3,3.3, H, 0x9ec5ea, .55); label('Pump room', [12.3,1.4,1.8], '', 'stilt');
+room(13.75,15.3, 0.3,1.75, H, 0xd8d3c8, .55); 
+room(13.75,15.3, 1.85,3.3, H, 0xd8d3c8, .55); label('WC + store', [14.5,1.4,1.8], '', 'stilt');
+for(let i=0;i<6;i++){ const z = 3.8 + i*0.9; box(G.cars, 11.6,13.5, 0.05,1.0, z,z+.45, 0x45505c); }
+label('6 two-wheelers + 6 cycles', [13.2,1.3,6.2], '', 'stilt');
+room(11.0,14.1, 9.3,10.6, H, 0xbfe0f6, .35); label('Stilt lift lobby', [12.5,1.4,9.95], '', 'stilt');
+room(14.15,15.3, 9.3,12.9, H, 0xcfc7b8, .6); label('Chute / bin', [14.7,1.6,11.0], '', 'stilt');
+room(12.6,15.3, 16.05,19.6, H, 0xf6dc9a, .7); label('Meter room', [13.9,1.4,17.8], '', 'stilt');
+box(G.stilt, 12.6,15.3, 0.013,0.03, 19.8,24.1, 0xd9cff0, .9); label('Open lounge', [13.9,0.5,22.0], '', 'stilt');
+room(13.0,15.3, 24.3,26.6, H, 0xf6b98f, .7); label('LPG bank', [14.1,1.4,25.4], '', 'stilt');
+// stair (two flights) inside the core
+const sf = 0xbdb7ab, nst = 9, rise = LV.F1/ (nst*2);
+for(let i=0;i<nst;i++){ const x = 11.5 + i*0.3; box(G.stilt, x,x+.3, 0,(i+1)*rise, 13.05,14.4, sf); }
+box(G.stilt, 14.2,15.1, 0,nst*rise, 13.05,15.85, sf);
+for(let i=0;i<nst;i++){ const x = 13.9 - i*0.3; box(G.stilt, x,x+.3, 0,(nst+i+1)*rise, 14.5,15.85, sf); }
+label('Stair', [12.6,1.8,13.7], '', 'stilt');
+box(G.stilt, 11.5,13.9, 0,0.02, 11.05,12.85, 0x666666); label('Lift 2.5 × 1.61', [12.7,1.2,11.95], '', 'stilt');
+
+// front setback: ramp, transformer yard, cabin
+box(G.stilt, 5.5,11.0, 0,0.06, D,PL.z1-.2, 0xb3ada1);
+for(let i=0;i<5;i++){ const z = D+0.6+i*0.7; box(G.stilt, 6.2,10.3, 0.06,0.07, z,z+.12, 0xe9e5dc); }
+label('Ramp, crest +150', [8.25,0.4,29.0], '', 'stilt');
+room(-1.0,4.0, 27.9,30.65, 2.4, 0xf3c6c6, .35); box(G.stilt, 0.4,2.4, 0,1.8, 28.6,29.9, 0x7f8c8d);
+label('Transformer yard 3 × 5', [1.5,2.8,29.3], '', 'stilt');
+room(12.8,14.3, 28.3,29.8, 2.4, 0xe6e2da, .9); label('Cabin', [13.55,2.8,29.05], '', 'stilt');
+
+// rear setback: UG tanks, DG option, compost, recharge wells
+box(G.stilt, 0,5.0, 0.0,0.05, -1.7,-0.2, 0x8fb1d6, .8); label('UG RWH 10 m³', [2.5,0.4,-0.95], '', 'stilt');
+box(G.stilt, 6.5,9.5, 0.013,0.05, 0.5,2.3, 0x8fb1d6, .8); label('UG sump 8 kL', [8,0.4,1.4], '', 'stilt');
+room(7.0,9.6, -1.75,-0.65, 1.8, 0xf2b6b6, .3); label('DG (option)', [8.3,2.2,-1.2], '', 'stilt');
+box(G.stilt, 10.3,12.2, 0,0.5, -1.75,-0.8, 0xb99c74); 
+[13.3,14.8].forEach(x => { const m = new T.Mesh(new T.CylinderGeometry(.5,.5,.12,28), mat(0x9ec5ea)); m.position.set(x,.06,-1.3); G.stilt.add(m); });
+
+
+// service stacks down the outer faces (W: R/F baths; E: powder, kitchen, utility)
+const stackPts = [['W',-0.12,5.62],['W',-0.12,19.08],['E',W+0.12,5.18],['E',W+0.12,7.18],['E',W+0.12,20.5],['E',W+0.12,23.1],['E',W+0.12,26.1],['E',W+0.12,10.2]];
+stackPts.forEach(([s,x,z]) => { const m = new T.Mesh(new T.CylinderGeometry(.08,.08,LV.R+1,10), mat(0x7a4f9c)); m.position.set(x,(LV.R+1)/2,z); G.stacks.add(m); });
+label('W stacks', [-0.6,LV.F2,12.3], 'm', 'stacks');
+label('E stacks', [W+0.6,LV.F2,16], 'm', 'stacks');
+
+// ---------- grid ----------
+const gcol = 0x6b7078;
+XS.forEach(k => { line(G.grid, [[GX[k],0.03,-3.2],[GX[k],0.03,D+1.2]], gcol, true); label(k, [GX[k],0.03,-3.9], 'g', 'grid'); });
+GZ.forEach((z,i) => { line(G.grid, [[-2.2,0.03,z],[W+2.2,0.03,z]], gcol, true); label(String(i+1), [-2.9,0.03,z], 'g', 'grid'); });
+
+// ---------- structure ----------
+function colRect(xk, zi, kind){
+  const cx = GX[xk], cz = GZ[zi];
+  const lx = kind==='rcc' ? .6 : .2, lz = kind==='rcc' ? .23 : .2;
+  let x0 = cx - lx/2, x1 = cx + lx/2, z0 = cz - lz/2, z1 = cz + lz/2;
+  if(xk==='A'){ x0 = 0; x1 = lx; } if(xk==='D'){ x1 = W; x0 = W-lx; }
+  if(xk==='C' && kind==='rcc'){ x0 = 11.0; x1 = 11.6; }
+  if(zi===0){ z0 = 0; z1 = lz; } if(zi===5){ z1 = D; z0 = D-lz; }
+  return [x0,x1,z0,z1];
+}
+function beam(axis, fixed, a, b, top, depth, width, color, isI){
+  // axis 'x': runs along x at z=fixed. axis 'z': runs along z at x=fixed.
+  let w0 = fixed - width/2, w1 = fixed + width/2;
+  const lim = axis==='x' ? D : W;
+  if(w0 < 0){ w1 -= w0; w0 = 0; } if(w1 > lim){ w0 -= (w1-lim); w1 = lim; }
+  const g = G.struct;
+  const put = (y0,y1,ww0,ww1) => axis==='x' ? box(g, a,b, y0,y1, ww0,ww1, color) : box(g, ww0,ww1, y0,y1, a,b, color);
+  if(!isI){ put(top-depth, top, w0, w1); return; }
+  const tf = .014, c = (w0+w1)/2, tw = .0045;
+  put(top-tf, top, w0, w1); put(top-depth, top-depth+tf, w0, w1); put(top-depth+tf, top-tf, c-tw*4, c+tw*4);
+}
+const C_RC = 0xa8a296, C_BAND = 0x948d80, C_BLADE = 0x7f786c, C_CORE = 0x8b8579, C_ST = 0x2f6db5;
+
+function steelSec(span){ return span > 6 ? ['ISMB 300',.30,.14] : span >= 4 ? ['ISMB 250',.25,.125] : ['ISMB 200',.20,.10]; }
+
+let OPTION = 'rcc', schedule = [];
+function buildStruct(){
+  G.struct.clear(); G.slabs.clear();
+  labels.filter(l=>l.group==='struct').forEach(l=>l.el.remove());
+  for(let i=labels.length-1;i>=0;i--) if(labels[i].group==='struct') labels.splice(i,1);
+  const steel = OPTION==='steel';
+  const nodes = []; XS.forEach(x => GZ.forEach((z,i) => { const id = x+(i+1); if(!CORE.has(id)) nodes.push([x,i,id]); }));
+  // columns
+  nodes.forEach(([x,i,id]) => {
+    const [x0,x1,z0,z1] = colRect(x,i,'rcc');
+    box(G.struct, x0,x1, 0,LV.F1-.27, z0,z1, C_RC);
+    if(!steel || BLADES.has(id)){ box(G.struct, x0,x1, LV.F1-.27,LV.R, z0,z1, BLADES.has(id)&&steel?C_BLADE:C_RC); }
+    else {
+      const [s0,s1,t0,t1] = colRect(x,i,'st');
+      box(G.struct, s0,s1, LV.F1,LV.R, t0,t1, C_ST);
+    }
+  });
+  // core walls (RC in both): line 3 to line 4, C to D, lift / stair split at 12.95
+  const zc0 = GZ[2], zc1 = GZ[3], xc0 = 11.0, tw = .2, top = LV.R + 1.4;
+  const cw = (x0,x1,y1,z0,z1) => { box(G.struct, x0,x1, 0,LV.F1-.27, z0,z1, C_CORE); box(G.struct, x0,x1, LV.F1-.27,y1, z0,z1, C_CORE); };
+  cw(xc0,W, top, zc0-.1,zc0+.1);
+  cw(xc0,W, LV.R, zc1-.1,zc1+.1);
+  cw(W-tw,W, top, zc0,zc1);
+  box(G.struct, xc0,xc0+tw, LV.F1-.27,top, zc0,12.95, C_CORE);
+  cw(13.95,14.15, top, zc0,12.95);
+  cw(xc0,14.15, top, 12.9,13.05);
+  label('RC lift + stair core', [13.2, LV.R+1.9, 13.3], 'm', 'struct');
+
+  // beams at each level
+  const levels = [['F1',LV.F1],['F2',LV.F2],['F3',LV.F3],['Roof',LV.R]];
+  const skip = (a,b) => CORE.has(a) && CORE.has(b);
+  levels.forEach(([ln,y]) => {
+    const f1 = ln==='F1';
+    // along X on each Z line
+    GZ.forEach((z,i) => { for(let k=0;k<3;k++){ const xa = XS[k], xb = XS[k+1]; if(skip(xa+(i+1),xb+(i+1))) continue;
+      const span = GX[xb]-GX[xa], hall = xa==='B';
+      if(f1) beam('x', z, GX[xa], GX[xb], y, .265, 1.2, C_BAND);
+      else if(steel){ const [,d,w] = steelSec(span); beam('x', z, GX[xa], GX[xb], y-.125, d, w, C_ST, true); }
+      else beam('x', z, GX[xa], GX[xb], y, hall?.275:.45, hall?.9:.23, hall?C_BAND:C_RC);
+    }});
+    // along Z on each X line
+    XS.forEach(x => { for(let i=0;i<5;i++){ if(skip(x+(i+1),x+(i+2))) continue;
+      const span = GZ[i+1]-GZ[i];
+      if(f1) beam('z', GX[x], GZ[i], GZ[i+1], y, .265, 1.2, C_BAND);
+      else if(steel){ const [,d,w] = steelSec(span); beam('z', GX[x], GZ[i], GZ[i+1], y-.125, d, w, C_ST, true); }
+      else beam('z', GX[x], GZ[i], GZ[i+1], y, .45, .23, C_RC);
+    }});
+    // slab
+    const s = box(G.slabs, 0,W, y-(f1?.25:.125), y, 0,D, f1?0xbab4a8:(steel?0x9db8d8:0xc8c3b9), .16);
+    edges(G.slabs, s, 0x5c5c5c);
+    label(ln+' +'+y.toFixed(3), [-1.2, y, D+0.6], '', 'struct');
+  });
+  // member tags
+  if(steel){
+    label('SHS 150 cased 200', [GX.B, LV.F3-1.3, GZ[4]], 'm', 'struct');
+    label('ISMB 300, B–C hall', [(GX.B+GX.C)/2, LV.F3+.4, GZ[1]], 'm', 'struct');
+    label('RC blades A3 A4 B3 B4', [GX.A+1.2, LV.F2-1.2, GZ[2]], 'm', 'struct');
+  } else {
+    label('Col 230 × 600', [GX.B, LV.F3-1.3, GZ[4]], 'm', 'struct');
+    label('Band 900 × 275, B–C hall', [(GX.B+GX.C)/2, LV.F3+.4, GZ[1]], 'm', 'struct');
+  }
+  label('F1 plate: band 1200 × 265', [(GX.B+GX.C)/2, LV.F1, GZ[2]], 'f', 'struct');
+  renderSchedule(steel, nodes.length);
+  applyVis();
+}
+
+// ---------- schedule ----------
+function renderSchedule(steel, ncol){
+  const rows = steel ? [
+    ['Columns, stilt','all 20 grid nodes','RCC 230 × 600','0 to +2.665'],
+    ['Columns, F2 to roof','16 nodes','SHS 150 × 150, cased to 200','+2.665 to +11.41'],
+    ['W blades','A3 A4 B3 B4','RCC 230 × 600, full height','0 to +11.41'],
+    ['Core','lines 3–4, C–D','RC wall 200','0 to +12.8'],
+    ['F1 transfer plate','all lines','RCC band 1200 × 265 + 250 flat plate','6.43 max'],
+    ['Hall beams F2–roof','B–C, lines 1–6','ISMB 300 under 125 deck','6.40'],
+    ['Wall-line beams','A–B, along A/B/C/D','ISMB 250','4.79, 5.27–5.52'],
+    ['Short beams','C–D','ISMB 200','3.96'],
+    ['Floor F2–roof','all','125 composite deck','–']
+  ] : [
+    ['Columns','all 20 grid nodes','RCC 230 × 600, M25','0 to +11.41'],
+    ['Core','lines 3–4, C–D','RC wall 200','0 to +12.8'],
+    ['F1 transfer plate','all lines','RCC band 1200 × 265 + 250 flat plate','6.43 max'],
+    ['Hall band beams','B–C, lines 1–6','RCC 900 × 275','6.40'],
+    ['Wall-line beams','A–B, C–D and along X lines','RCC 230 × 450','3.96–5.52'],
+    ['Slabs F2–roof','all','RCC 125 (150 at halls)','–']
+  ];
+  document.getElementById('sch-h').textContent = (steel?'Steel frame':'Concrete frame') + ': member schedule';
+  document.getElementById('sch').innerHTML = rows.map(r => '<tr><td data-l="Member">'+r[0]+'</td><td data-l="Where">'+r[1]+'</td><td data-l="Size">'+r[2]+'</td><td class="n" data-l="Span / height">'+r[3]+'</td></tr>').join('');
+  const figs = steel
+    ? [['20','grid nodes'],['16','steel columns F2 up'],['2.42–2.45','clear under ISMB 300 (m)'],['2.40','stilt clear (m)']]
+    : [['20','grid nodes'],['230','column width in bay strip (mm)'],['2.60','clear under band (m)'],['2.40','stilt clear (m)']];
+  document.getElementById('figs').innerHTML = figs.map(f => '<div class="fg"><b>'+f[0]+'</b><span>'+f[1]+'</span></div>').join('');
+}
+document.getElementById('gridtab').innerHTML =
+  XS.map(k => [k, GX[k], OLDX[k]]).concat(GZ.map((z,i)=>[String(i+1), z, OLDZ[i]]))
+  .map(([k,a,b]) => { const d = a-b; return '<tr><td>'+k+'</td><td class="n">'+a.toFixed(2)+'</td><td class="n">'+b.toFixed(2)+'</td><td class="n" style="color:'+(Math.abs(d)>.15?'var(--flag)':'inherit')+'">'+(d>=0?'+':'')+d.toFixed(2)+'</td></tr>'; }).join('');
+
+// ---------- view state ----------
+let VIEW = 'both';
+const chk = id => document.getElementById(id).checked;
+function applyVis(){
+  G.stilt.visible = VIEW !== 'frame';
+  G.cars.visible = VIEW !== 'frame' && chk('t-car');
+  G.struct.visible = true;
+  G.struct.children.forEach(m => { m.visible = VIEW !== 'stilt' || m.position.y < LV.F1 - .3; });
+  G.slabs.visible = chk('t-slab') && VIEW !== 'stilt';
+  G.stacks.visible = chk('t-stk');
+  G.grid.visible = chk('t-grid');
+  labelsEl.hidden = !chk('t-lab');
+}
+function press(ids, on){ ids.forEach(i => document.getElementById(i).setAttribute('aria-pressed', i===on)); }
+['stilt','frame','both'].forEach(v => document.getElementById('v-'+v).onclick = () => { VIEW = v; press(['v-stilt','v-frame','v-both'],'v-'+v); applyVis(); });
+document.getElementById('o-rcc').onclick = () => { OPTION='rcc'; press(['o-rcc','o-steel'],'o-rcc'); buildStruct(); };
+document.getElementById('o-steel').onclick = () => { OPTION='steel'; press(['o-rcc','o-steel'],'o-steel'); buildStruct(); };
+['t-lab','t-grid','t-slab','t-stk','t-car'].forEach(i => document.getElementById(i).onchange = applyVis);
+
+const camPos = { axo:[-24,30,52], top:[W/2,62,D/2+0.01], front:[W/2+6,7,D+34] };
+function setCam(k){ cam.position.set(...camPos[k]); ctl.target.set(W/2, k==='top'?0:3.5, D/2); ctl.update(); }
+['axo','top','front'].forEach(k => document.getElementById('c-'+k).onclick = () => setCam(k));
+setCam('axo');
+
+function labelVisible(l){
+  if(l.group==='stilt') return G.stilt.visible;
+  if(l.group==='grid') return G.grid.visible;
+  if(l.group==='stacks') return G.stacks.visible;
+  if(l.group==='struct') return VIEW !== 'stilt';
+  return true;
+}
+const tmp = new T.Vector3();
+function resize(){ const w = stageEl.clientWidth, h = stageEl.clientHeight; renderer.setSize(w,h,false); cam.aspect = w/h; cam.updateProjectionMatrix(); }
+const ro = new ResizeObserver(resize); ro.observe(stageEl);
+function tick(){
+  ctl.update();
+  scene.background = new T.Color(css('--stage') || '#eef0f1');
+  renderer.render(scene, cam);
+  const w = stageEl.clientWidth, h = stageEl.clientHeight;
+  labels.forEach(l => {
+    tmp.copy(l.v).project(cam);
+    const on = labelVisible(l) && tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05;
+    l.el.style.display = on ? '' : 'none';
+    if(on){ l.el.style.left = ((tmp.x+1)/2*w)+'px'; l.el.style.top = ((1-tmp.y)/2*h)+'px'; }
+  });
+  requestAnimationFrame(tick);
+}
+buildStruct(); resize(); tick();
+window.__am01 = {setCam, setView:v=>document.getElementById('v-'+v).click(), setOpt:o=>document.getElementById('o-'+o).click()};
+}
+</script>
