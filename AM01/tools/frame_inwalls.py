@@ -12,7 +12,7 @@ Moves against v1 (regular grid):
   Y 5.71 / 13.50 / 21.44 that line B meets. Bays re-pitched 2 + 3 + 3 + 2 = 10.
 """
 from PIL import Image, ImageDraw, ImageFont
-import os
+import os, importlib.util
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DRW, OUT = os.path.join(ROOT, "drawings"), os.path.join(ROOT, "framing")
@@ -82,6 +82,20 @@ def wall_test(im):
     return isw
 
 
+SIZES = {}
+def sized(cid, L, stage):
+    """Column rect at length L (m), grown inside its wall from the set-out rect."""
+    x0, x1, z0, z1, *_ = COLS[cid]
+    if cid.startswith("B") and cid != "B5":          # long in X, held at the B-wall E face
+        return (x1 - L, x1, z0, z1)
+    if cid == "B5": return (x0, x1, z1 - L, z1)
+    zc = (z0 + z1) / 2
+    a, b = zc - L / 2, zc + L / 2
+    if a < 0: a, b = 0, L
+    if b > D: a, b = D - L, D
+    return (x0, x1, a, b)
+
+
 def floor_panel(base, steel):
     ox, oy, s = 330, 335, 42.0
     P = lambda x, z: (ox + x * s, oy + z * s)
@@ -98,9 +112,13 @@ def floor_panel(base, steel):
         X0, Y0 = P(x0, z0); X1, Y1 = P(x1, z1)
         pts = [(int(X0 + (X1 - X0) * u / 6), int(Y0 + (Y1 - Y0) * v / 6)) for u in range(1, 6) for v in range(1, 6)]
         fit[cid] = round(100 * sum(isw(*p) or isw(p[0] + 1, p[1]) or isw(p[0], p[1] + 1) for p in pts) / len(pts))
-        if steel:
+        sz = SIZES.get(cid)
+        if sz and not (steel and not sz["steel_F2_up"].startswith("RCC")):
+            L = int(sz["rcc_F1_up"].split("x")[1]) / 1000 if not steel else int(sz["steel_F2_up"].split("x")[1].split(" ")[0]) / 1000
+            x0, x1, z0, z1 = sized(cid, L, "up"); X0, Y0 = P(x0, z0); X1, Y1 = P(x1, z1)
+        if steel and sz and not sz["steel_F2_up"].startswith("RCC"):
             cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-            hx, hz = 0.1, 0.1
+            hx = hz = (int(sz["steel_F2_up"].split()[1].split("x")[0]) + 50) / 2000
             d.rectangle([P(cx - hx, cz - hz), P(cx + hx, cz + hz)], fill=(47, 109, 181, 255))
             d.rectangle([X0, Y0, X1, Y1], outline=(47, 109, 181, 160), width=1)
         else:
@@ -142,6 +160,7 @@ def stilt_panel():
     d.rectangle([P(-1.0, 27.9), P(4.0, 30.65)], fill=(251, 230, 230), outline=(200, 60, 60), width=2)
     d.text(P(1.5, 29.3), "TRANSFORMER", fill=(150, 40, 40), font=f(12, True), anchor="mm")
     for cid, (x0, x1, z0, z1, *_r) in COLS.items():
+        if cid in SIZES: x0, x1, z0, z1 = sized(cid, int(SIZES[cid]["rcc_stilt"].split("x")[1]) / 1000, "stilt")
         d.rectangle([P(x0, z0), P(x1, z1)], fill=(25, 25, 25))
         X, Y = P(x1, (z0 + z1) / 2) if x0 < 7 else P(x0, (z0 + z1) / 2)
         if cid.startswith("B"): d.text((P((x0 + x1) / 2, z1)[0], P(0, z1)[1] + 3), cid, fill=(25, 25, 25), font=f(12, True), anchor="mt", stroke_width=3, stroke_fill="white")
@@ -151,31 +170,49 @@ def stilt_panel():
 
 
 def main():
+    spec2 = importlib.util.spec_from_file_location("cs", os.path.join(ROOT, "tools", "column_sizing.py"))
+    cs = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(cs)
+    for r in cs.main(): SIZES[r["id"]] = r
     typ = Image.open(os.path.join(DRW, "AM01_TypFloor_Complete_2026-11-29.jpg")).convert("RGB")
     rcc, fit = floor_panel(typ, False)
     stl, _ = floor_panel(typ, True)
     st = stilt_panel()
     H = 1320
     fitH = lambda im: im.resize((int(im.width * H / im.height), H), Image.LANCZOS)
-    panels = [(fitH(st), "STILT: bays re-pitched 2+3+3+2 = 10"), (fitH(rcc), "TYPICAL FLOOR: RCC 230 x 600 in walls"),
-              (fitH(stl), "TYPICAL FLOOR: steel SHS 150 (cased 200)")]
-    gap, top = 30, 150
+    panels = [(fitH(st), "STILT: columns at stilt size, bays 2+3+3+2"), (fitH(rcc), "TYPICAL FLOOR: RCC, F1-roof sizes"),
+              (fitH(stl), "TYPICAL FLOOR: steel F2-roof (SHS cased)")]
+    gap, top, TW = 30, 150, 800
     notes = [
-        "All 20 columns now sit inside walls on F1-F3 (or on the balcony corner A7). Same count as v1, plus the RC core.",
-        "Stilt: W parking row moves 0.23 m east (bays X 0.23-5.73), so A columns sit in the W wall beyond the car noses; aisle stays 5.50.",
-        "Line B is the only line tied to the bay strips; it lands on the cross walls at Y 5.71 and 13.50 and the B-wall end at 21.29. 10 cars kept.",
-        "Cost 1: B-line spans become 7.79 and 7.94 m. At the stilt the F1 plate is capped at 265 mm (2.40 clear), so it needs a PT flat plate there.",
-        "Cost 2: B4 is 230 x 450 and 0.2 m of it is boxed into the F storage niche. Column B5 at the F master front corner narrows the aisle mouth to 5.27 m for 0.45 m (gate is 5.5).",
-        "Cost 3: NW wrap window: A1 is held back 0.9 m, so the NW corner cantilevers. Same flag as on the plan (hidden post in a mullion).",
-        "Beams: grey = hidden in a wall; green = hall bands B-C (900 x 275, 2.60 clear, unchanged); orange = exposed edge over kitchen / lobby.",
+        "Column sizes come from spans: tributary area x (RCC 12 kN/m2 per floor, 8 roof; steel 9 / 7; F1 plate 12) x 1.5, with 1.1 / 1.25 / 1.5 for interior / edge / corner.",
+        "RCC to IS 456 short column, M30 / Fe500, 2 % steel at the stilt, 1.5 % above. Width held at 230 so every column stays in its wall; only the length changes.",
+        "Line B carries both hall spans (B3 takes about 44 m2), so it is the heavy line: 230 x 650-800 at the stilt. A and D are 230 x 300.",
+        "Cost 1: B-line spans 7.8-7.9 m. At the stilt the F1 plate is capped at 265 mm (2.40 clear), so it needs a PT flat plate there.",
+        "Cost 2: B4 has only 0.45 m of wall, so from F1 up it goes to M40 with 3 % steel to fit (230 x 350). B5 narrows the aisle mouth to 5.27 m for 0.45 m.",
+        "Cost 3: steel option: B2-B4 need SHS 200 or more; cased, that is wider than the 230 wall, so they stay RCC (as the earlier hybrid sheet).",
+        "Cost 4: NW wrap window: A1 is held back 0.9 m, so the NW corner cantilevers (hidden post in a mullion still open).",
+        "Beams: grey = in a wall; green = hall bands B-C (900 x 275, 2.60 clear); orange = exposed edge over kitchen / lobby. Preliminary: engineer to confirm.",
     ]
-    sheet = Image.new("RGB", (sum(p.width for p, _ in panels) + gap * 4, H + top + 70 + 30 * len(notes)), "white")
+    sheet = Image.new("RGB", (sum(p.width for p, _ in panels) + gap * 5 + TW, H + top + 70 + 30 * len(notes)), "white")
     d = ImageDraw.Draw(sheet)
-    d.text((gap, 22), "AM01 framing v2: every column inside a wall", fill=(20, 20, 20), font=f(34, True))
-    d.text((gap, 72), "Columns set one by one against the typical floor walls, then checked back against the stilt bays.", fill=(90, 96, 104), font=f(18))
+    d.text((gap, 22), "AM01 framing v2: columns in walls, sized from their spans", fill=(20, 20, 20), font=f(34, True))
+    d.text((gap, 72), "Columns set one by one against the typical floor walls, checked against the stilt bays, then sized from a rough tributary-area calculation.", fill=(90, 96, 104), font=f(18))
     x = gap
     for im, cap in panels:
         sheet.paste(im, (x, top)); d.text((x, top - 10), cap, fill=(20, 20, 20), font=f(18, True), anchor="lb"); x += im.width + gap
+    # size table
+    d.text((x, top - 10), "COLUMN SIZES (mm)", fill=(20, 20, 20), font=f(18, True), anchor="lb")
+    cols_x = [x, x + 52, x + 128, x + 228, x + 338, x + 528]
+    heads = ["Col", "Area m2", "Pu stilt kN", "RCC stilt", "RCC F1 up", "Steel F2 up"]
+    for cx, h in zip(cols_x, heads): d.text((cx, top + 12), h, fill=(90, 96, 104), font=f(15, True))
+    d.line([(x, top + 36), (x + TW, top + 36)], fill=(20, 20, 20), width=2)
+    for i, cid in enumerate(COLS):
+        r = SIZES[cid]; yy = top + 46 + i * 31
+        st_txt = r["steel_F2_up"].replace("SHS ", "SHS ").replace(" (cased SHS too wide)", " RCC")
+        if st_txt.startswith("RCC"): st_txt = st_txt.split(" ")[1] + " RCC"
+        vals = [cid, f"{r['area_m2']}", f"{r['rcc_Pu_stilt_kN']}", r["rcc_stilt"], r["rcc_F1_up"] + (" M40" if r["grade"] != "M30" else ""), st_txt]
+        heavy = int(r["rcc_stilt"].split("x")[1]) >= 600
+        for cx, v in zip(cols_x, vals): d.text((cx, yy), v, fill=(224, 82, 61) if heavy and cx in cols_x[3:5] else (20, 20, 20), font=f(16, cx == cols_x[0]))
+        d.line([(x, yy + 26), (x + TW, yy + 26)], fill=(225, 225, 225), width=1)
     y = top + H + 30
     for k, t in enumerate(notes):
         d.text((gap, y + k * 30), t, fill=(224, 82, 61) if t.startswith("Cost") else (20, 20, 20), font=f(18, t.startswith("Cost")))
