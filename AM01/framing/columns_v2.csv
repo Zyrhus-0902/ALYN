@@ -1,0 +1,21 @@
+id,x0,x1,y0,y1,where,note,pct_in_wall_scan
+A1,0.0,0.23,0.9,1.5,W wall under corner window,corner cantilevers 0.9 to free the CW wrap window,68
+A2,0.0,0.23,5.41,6.01,W wall, bath 1 / master bath cross wall,,100
+A3,0.0,0.23,9.73,10.33,W wall between sit-out B3 and W2,,100
+A4,0.0,0.23,12.95,13.55,W wall at unit party wall,,100
+A5,0.0,0.23,17.29,17.89,W wall, F bath 1,,100
+A6,0.0,0.23,20.85,21.45,W wall, F master bath,,100
+A7,0.0,0.23,26.23,26.83,corner of balcony B5,on the balcony, outside the rooms,0
+B1,4.35,4.95,0.0,0.23,rear wall pier beside W4,,92
+B2,4.35,4.95,5.595,5.825,bath 1 / master bath cross wall at B wall,,100
+B3,4.35,4.95,13.385,13.615,unit party wall at B wall,20 mm proud of the 160 wall: plaster,88
+B4,4.5,4.95,21.175,21.405,end of B wall at F master / storage,230 x 450; 0.2 m boxed into the storage niche,40
+B5,5.72,5.95,26.38,26.83,F master E wall at the front,narrows the aisle mouth to 5.27 for 0.45 m,100
+C1,11.31,11.54,1.2,1.8,C wall at the B1 recess,,100
+C2,11.31,11.54,5.26,5.86,C wall, R powder / kitchen,,88
+C3,11.31,11.54,20.99,21.59,C wall, F powder / kitchen,,76
+C4,11.31,11.54,26.23,26.83,C wall, F utility front corner,,88
+D1,15.14,15.37,0.0,0.6,E wall, R guest NE corner,,100
+D2,15.14,15.37,5.41,6.01,E wall pier between W9 and W8,,100
+D3,15.14,15.37,21.14,21.74,E wall pier between W9 and W8,,100
+D4,15.14,15.37,26.23,26.83,E wall, F utility SE corner,,100

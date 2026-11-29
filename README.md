@@ -7,8 +7,8 @@ Project files for ALYN Design Studio.
 | Folder | What's in it |
 |---|---|
 | `AM01/drawings/` | Plans recovered on 29-11-2026: stilt scheme S3, complete typical floor (rev 29-11), steel frame sheet v2d02, wall outline |
-| `AM01/framing/` | Proposed framing grid laid over the stilt and typical floor plans (RCC and steel), with the wall-fit check |
-| `AM01/tools/` | `frame_overlay.py` regenerates the framing sheet: `python3 AM01/tools/frame_overlay.py` |
+| `AM01/framing/` | v1: regular grid on plan (`AM01_Framing_on_Plans.png`). v2: every column inside a wall (`AM01_Framing_InWalls.png`, `columns_v2.csv`) |
+| `AM01/tools/` | `frame_overlay.py` (v1) and `frame_inwalls.py` (v2) regenerate the framing sheets |
 | `AM01/3d/` | Draft 3D model of stilt S3 and the frame (open the HTML in a browser), on hold until the grid on plan is agreed |
 
 Coordinates: metres, X from the W building line, Y from the rear (N) building line. Building 15.37 × 26.83 on an 18.29 × 33.53 plot.
