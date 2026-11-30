@@ -1,0 +1,293 @@
+<title>AM01 Stilt 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: coordination model for client, engineer and MEP
+   IDEA a drawing-office massing model of the stilt, columns tagged with their sizes
+   PICTURE the live 3D stilt: bays, cars, services, columns at their calculated sizes
+   COLOUR white sheet, ink, concrete warm grey, steel blue, coral for flags
+   TYPE Inter Tight 700 + Inter
+   LAYOUT title and switches on top, model full width, column table and flags below */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#15181c,#e8eaed);--mute:light-dark(#5b6168,#a2a8b0);--rule:light-dark(#dde0e4,#2c3036);--panel:light-dark(#f4f5f6,#1b1e22);--stage:light-dark(#eef0f1,#181b1f);--steel:#2f6db5;--flag:#e0523d}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:18px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.head{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font:700 clamp(26px,3.4vw,40px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+h2{font:700 20px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 10px}
+.sub{color:var(--mute);margin:0;max-width:72ch}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{font:600 14px Inter,sans-serif;border:0;background:transparent;color:var(--ink);padding:10px 14px;min-height:40px;cursor:pointer}
+.seg button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button.st[aria-pressed=true]{background:var(--steel);color:#fff}
+.stagewrap{position:relative;height:min(76vh,840px);min-height:440px;background:var(--stage);border-block:1px solid var(--rule)}
+#stage,#labels{position:absolute;inset:0}
+#stage canvas{display:block;width:100%;height:100%}
+#labels{pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-50%);font:600 11.5px Inter,sans-serif;white-space:nowrap;padding:1px 5px;border-radius:4px;background:color-mix(in srgb,var(--bg) 84%,transparent);color:var(--ink)}
+.lb.c{background:#1c1c1c;color:#fff}
+.lb.cH{background:var(--flag);color:#fff}
+.lb.m{color:var(--steel)}
+.tools{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--rule);font-size:13px;max-width:calc(100% - 24px)}
+.tools label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.cams{position:absolute;right:12px;top:12px}
+.hint{position:absolute;right:12px;bottom:12px;font-size:12px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--mute);border-bottom:1px solid var(--ink);padding:6px 8px 6px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--rule);padding:5px 8px 5px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.h{color:var(--flag);font-weight:600}
+ol{padding-left:20px;margin:0}
+ol li{margin-bottom:8px}
+.fl{color:var(--flag);font-weight:600}
+.note{color:var(--mute);font-size:13px}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.stagewrap{height:66vh;min-height:380px}.hint{display:none}}
+</style>
+
+<div class="band head">
+  <div>
+    <h1>AM01 stilt in 3D, framing v2</h1>
+    <p class="sub">Stilt S3 with the v2 frame: 10 cars in bays re-spaced 2 + 3 + 3 + 2, a 5.50 aisle, and 20 columns that sit inside walls on the floors above. Each column is drawn at its calculated size: 230 wide, with length set by its load. Black tags = 230 × 300 to 500; red tags = the heavy B line.</p>
+  </div>
+  <div class="ctrls">
+    <div class="seg" role="group" aria-label="View">
+      <button id="v-stilt" aria-pressed="true">Stilt</button>
+      <button id="v-both" aria-pressed="false">Stilt + frame</button>
+    </div>
+    <div class="seg" role="group" aria-label="Frame option">
+      <button id="o-rcc" aria-pressed="true">Concrete</button>
+      <button id="o-steel" class="st" aria-pressed="false">Steel</button>
+    </div>
+  </div>
+</div>
+
+<div class="stagewrap">
+  <div id="stage"></div>
+  <div id="labels"></div>
+  <div class="seg cams" role="group" aria-label="Camera">
+    <button id="c-axo">3D</button><button id="c-eye">Eye level</button><button id="c-top">Plan</button>
+  </div>
+  <div class="tools">
+    <label><input type="checkbox" id="t-lab" checked> Labels</label>
+    <label><input type="checkbox" id="t-ceil"> F1 ceiling</label>
+    <label><input type="checkbox" id="t-car" checked> Cars</label>
+    <label><input type="checkbox" id="t-stk" checked> Service stacks</label>
+  </div>
+  <div class="hint">Drag to orbit · right-drag to pan · scroll to zoom</div>
+</div>
+
+<div class="band grid2">
+  <section>
+    <h2>Column sizes at the stilt and above</h2>
+    <div class="scroll"><table><thead><tr><th>Col</th><th>Area m²</th><th>Pu stilt kN</th><th>Stilt</th><th>F1 up (RCC)</th><th>F2 up (steel)</th></tr></thead><tbody id="tab"></tbody></table></div>
+    <p class="note">These are rough sizes from load area × floor loads (RCC 12 kN/m², roof 8; steel 9 / 7) × 1.5, then × 1.1 / 1.25 / 1.5 for interior / edge / corner columns. IS 456 short column, M30 / Fe500. Preliminary, for the engineer of record.</p>
+  </section>
+  <section>
+    <h2>At the stilt</h2>
+    <ol>
+      <li>10 cars at 2.52 × 5.5. The W row moves 0.23 east so that the A columns stand in the W wall line, beyond the car noses. The aisle stays 5.50 clear.</li>
+      <li>Line B columns (230 × 650 to 800) sit in the 230 strips between bays. They're long in the car's direction, so a door opens beside them.</li>
+      <li class="fl">The F1 ceiling is a 265 post-tensioned flat plate with no beams, which keeps 2.40 clear everywhere. B-line spans are 7.8 to 7.9 m, so the engineer has to confirm the PT plate.</li>
+      <li class="fl">B5 at the front corner narrows the aisle entrance to 5.27 m over 0.45 m. The gate is 5.5.</li>
+      <li>The E strip starts at the C column face (X 11.54), so the 1.2 walkway, pump room and meter room each lose 0.23.</li>
+    </ol>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const V2 = {"cols": [{"id": "A1", "s": [0.0, 0.23, 1.05, 1.35], "u": [0.0, 0.23, 1.05, 1.35], "ss": [0.0, 0.23, 1.05, 1.35], "shs": 0.12, "ls": "230x300", "lu": "230x300", "st": "SHS 120x120x5", "g": "M30", "a": 8.3}, {"id": "A2", "s": [0.0, 0.23, 5.56, 5.86], "u": [0.0, 0.23, 5.56, 5.86], "ss": [0.0, 0.23, 5.56, 5.86], "shs": 0.12, "ls": "230x300", "lu": "230x300", "st": "SHS 120x120x5", "g": "M30", "a": 10.6}, {"id": "A3", "s": [0.0, 0.23, 9.88, 10.18], "u": [0.0, 0.23, 9.88, 10.18], "ss": [0.0, 0.23, 9.88, 10.18], "shs": 0.12, "ls": "230x300", "lu": "230x300", "st": "SHS 120x120x5", "g": "M30", "a": 9.1}, {"id": "A4", "s": [0.0, 0.23, 13.1, 13.4], "u": [0.0, 0.23, 13.1, 13.4], "ss": [0.0, 0.23, 13.1, 13.4], "shs": 0.12, "ls": "230x300", "lu": "230x300", "st": "SHS 120x120x5", "g": "M30", "a": 9.1}, {"id": "A5", "s": [0.0, 0.23, 17.44, 17.74], "u": [0.0, 0.23, 17.44, 17.74], "ss": [0.0, 0.23, 17.44, 17.74], "shs": 0.12, "ls": "230x300", "lu": "230x300", "st": "SHS 120x120x5", "g": "M30", "a": 9.5}, {"id": "A6", "s": [0.0, 0.23, 21.0, 21.3], "u": [0.0, 0.23, 21.0, 21.3], "ss": [0.0, 0.23, 21.0, 21.3], "shs": 0.12, "ls": "230x300", "lu": "230x300", "st": "SHS 120x120x5", "g": "M30", "a": 10.8}, {"id": "A7", "s": [0.0, 0.23, 26.38, 26.68], "u": [0.0, 0.23, 26.38, 26.68], "ss": [0.0, 0.23, 26.38, 26.68], "shs": 0.12, "ls": "230x300", "lu": "230x300", "st": "SHS 120x120x5", "g": "M30", "a": 7.2}, {"id": "B1", "s": [4.6, 4.95, 0.0, 0.23], "u": [4.65, 4.95, 0.0, 0.23], "ss": [4.65, 4.95, 0.0, 0.23], "shs": 0.15, "ls": "230x350", "lu": "230x300", "st": "SHS 150x150x5", "g": "M30", "a": 16.5}, {"id": "B2", "s": [4.3, 4.95, 5.595, 5.825], "u": [4.4, 4.95, 5.595, 5.825], "ss": [4.4, 4.95, 5.595, 5.825], "shs": null, "ls": "230x650", "lu": "230x550", "st": "RCC 230x550", "g": "M30", "a": 37.8}, {"id": "B3", "s": [4.15, 4.95, 13.385, 13.615], "u": [4.3, 4.95, 13.385, 13.615], "ss": [4.3, 4.95, 13.385, 13.615], "shs": null, "ls": "230x800", "lu": "230x650", "st": "RCC 230x650", "g": "M30", "a": 44.1}, {"id": "B4", "s": [4.3, 4.95, 21.175, 21.405], "u": [4.6, 4.95, 21.175, 21.405], "ss": [4.4, 4.95, 21.175, 21.405], "shs": null, "ls": "230x650", "lu": "230x350", "st": "RCC 230x350", "g": "M40 3% F1 up", "a": 37.1}, {"id": "B5", "s": [5.72, 5.95, 26.48, 26.83], "u": [5.72, 5.95, 26.53, 26.83], "ss": [5.72, 5.95, 26.53, 26.83], "shs": 0.15, "ls": "230x350", "lu": "230x300", "st": "SHS 150x150x5", "g": "M30", "a": 16.3}, {"id": "C1", "s": [11.31, 11.54, 1.3, 1.7], "u": [11.31, 11.54, 1.35, 1.65], "ss": [11.31, 11.54, 1.325, 1.675], "shs": 0.15, "ls": "230x400", "lu": "230x300", "st": "SHS 150x150x6", "g": "M30", "a": 18.6}, {"id": "C2", "s": [11.31, 11.54, 5.335, 5.785], "u": [11.31, 11.54, 5.385, 5.735], "ss": [11.31, 11.54, 5.36, 5.76], "shs": 0.18, "ls": "230x450", "lu": "230x350", "st": "SHS 180x180x6", "g": "M30", "a": 25.2}, {"id": "C3", "s": [11.31, 11.54, 21.04, 21.54], "u": [11.31, 11.54, 21.09, 21.49], "ss": [11.31, 11.54, 21.065, 21.515], "shs": 0.18, "ls": "230x500", "lu": "230x400", "st": "SHS 180x180x6", "g": "M30", "a": 28.2}, {"id": "C4", "s": [11.31, 11.54, 26.38, 26.68], "u": [11.31, 11.54, 26.38, 26.68], "ss": [11.31, 11.54, 26.38, 26.68], "shs": 0.15, "ls": "230x300", "lu": "230x300", "st": "SHS 150x150x5", "g": "M30", "a": 15.4}, {"id": "D1", "s": [15.14, 15.37, 0.15, 0.45], "u": [15.14, 15.37, 0.15, 0.45], "ss": [15.14, 15.37, 0.15, 0.45], "shs": 0.1, "ls": "230x300", "lu": "230x300", "st": "SHS 100x100x5", "g": "M30", "a": 6.1}, {"id": "D2", "s": [15.14, 15.37, 5.56, 5.86], "u": [15.14, 15.37, 5.56, 5.86], "ss": [15.14, 15.37, 5.56, 5.86], "shs": 0.12, "ls": "230x300", "lu": "230x300", "st": "SHS 120x120x5", "g": "M30", "a": 10.9}, {"id": "D3", "s": [15.14, 15.37, 21.29, 21.59], "u": [15.14, 15.37, 21.29, 21.59], "ss": [15.14, 15.37, 21.29, 21.59], "shs": 0.12, "ls": "230x300", "lu": "230x300", "st": "SHS 120x120x5", "g": "M30", "a": 10.8}, {"id": "D4", "s": [15.14, 15.37, 26.38, 26.68], "u": [15.14, 15.37, 26.38, 26.68], "ss": [15.14, 15.37, 26.38, 26.68], "shs": 0.1, "ls": "230x300", "lu": "230x300", "st": "SHS 100x100x5", "g": "M30", "a": 5.8}], "bays": [[0.23, 2.75, 10], [2.75, 5.27, 9], [5.825, 8.345, 8], [8.345, 10.865, 7], [10.865, 13.385, 6], [13.615, 16.135, 5], [16.135, 18.655, 4], [18.655, 21.175, 3], [21.405, 23.925, 2], [23.925, 26.445, 1]], "beams": [[0, 0.115, 4.95, 0.115, 0.23, "wall"], [11.31, 0.115, 15.37, 0.115, 0.23, "wall"], [4.855, 1.46, 11.42, 1.46, 0.23, "wall"], [0, 5.71, 4.95, 5.71, 0.23, "wall"], [4.95, 5.71, 11.31, 5.71, 0.9, "band"], [11.42, 5.71, 15.37, 5.71, 0.23, "wall"], [0, 13.5, 7.45, 13.5, 0.23, "wall"], [7.45, 13.5, 11.31, 13.5, 0.23, "lobby"], [0, 21.44, 4.95, 21.44, 0.23, "wall"], [4.95, 21.44, 11.31, 21.44, 0.9, "band"], [11.42, 21.44, 15.37, 21.44, 0.23, "wall"], [0, 26.715, 5.95, 26.715, 0.23, "wall"], [5.95, 26.715, 11.31, 26.715, 0.23, "edge"], [11.31, 26.715, 15.37, 26.715, 0.23, "wall"], [0.115, 0, 0.115, 26.83, 0.23, "wall"], [4.855, 0, 4.855, 21.44, 0.23, "wall"], [4.95, 21.44, 5.83, 21.44, 0.23, "wall"], [5.83, 21.44, 5.83, 26.83, 0.23, "wall"], [11.42, 0, 11.42, 5.71, 0.23, "wall"], [11.42, 5.71, 11.42, 11.04, 0.23, "kitchen"], [11.42, 15.86, 11.42, 19.8, 0.23, "wall"], [11.42, 19.8, 11.42, 24.8, 0.23, "kitchen"], [11.42, 24.8, 11.42, 26.83, 0.23, "wall"], [15.255, 0, 15.255, 26.83, 0.23, "wall"]], "core": [11.31, 15.37, 11.04, 15.86]};
+
+const T = THREE, W = 15.37, D = 26.83;
+const PL = {x0:-1.46, x1:16.83, z0:-2.68, z1:30.85};
+const LV = {F1:2.665, F2:5.58, F3:8.495, R:11.41};
+const PT = 0.265;
+const stageEl = document.getElementById('stage'), labelsEl = document.getElementById('labels');
+const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const renderer = new T.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+stageEl.appendChild(renderer.domElement);
+const scene = new T.Scene();
+const cam = new T.PerspectiveCamera(38,1,0.1,500);
+const ctl = new T.OrbitControls(cam, renderer.domElement);
+ctl.enableDamping = true;
+scene.add(new T.HemisphereLight(0xffffff, 0x9a9488, 0.75));
+const sun = new T.DirectionalLight(0xffffff, 0.75);
+sun.position.set(-18,30,-10); sun.castShadow = true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:1,far:90});
+scene.add(sun);
+const G = {stilt:new T.Group(), cars:new T.Group(), stacks:new T.Group(), cols:new T.Group(), ceil:new T.Group(), up:new T.Group()};
+Object.values(G).forEach(g => scene.add(g));
+const mc = {};
+function mat(c,o){ o = o ?? 1; const k = c+'|'+o; return mc[k] || (mc[k] = new T.MeshStandardMaterial({color:c, roughness:.85, transparent:o<1, opacity:o, depthWrite:o>=.6})); }
+function box(g,x0,x1,y0,y1,z0,z1,c,o){ const m = new T.Mesh(new T.BoxGeometry(Math.abs(x1-x0)||.01,Math.abs(y1-y0)||.01,Math.abs(z1-z0)||.01), mat(c,o)); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); m.castShadow = (o??1)>=.9; m.receiveShadow = true; g.add(m); return m; }
+function edges(g,m){ const e = new T.LineSegments(new T.EdgesGeometry(m.geometry), new T.LineBasicMaterial({color:0x4a4a4a, transparent:true, opacity:.5})); e.position.copy(m.position); g.add(e); }
+function room(x0,x1,z0,z1,c,o,h){ const m = box(G.stilt,x0,x1,.01,h||2.4,z0,z1,c,o); edges(G.stilt,m); return m; }
+const labels = [];
+function label(t,p,cls,grp){ const el = document.createElement('div'); el.className = 'lb '+(cls||''); el.textContent = t; labelsEl.appendChild(el); labels.push({el, v:new T.Vector3(...p), grp}); }
+
+// plot, slab, compound wall with gates
+box(G.stilt,PL.x0,PL.x1,-.3,0,PL.z0,PL.z1,0xd9d4c7);
+box(G.stilt,0,W,-.02,.008,0,D,0xc9c5bd);
+const CWc = 0x8c8577;
+box(G.stilt,PL.x0,PL.x1,0,1.5,PL.z0,PL.z0+.2,CWc);
+box(G.stilt,PL.x0,PL.x0+.2,0,1.5,PL.z0,PL.z1,CWc);
+box(G.stilt,PL.x1-.2,PL.x1,0,1.5,PL.z0,PL.z1-1.6,CWc);
+box(G.stilt,PL.x0,5.5,0,1.5,PL.z1-.2,PL.z1,CWc);
+box(G.stilt,12.4,PL.x1,0,1.5,PL.z1-.2,PL.z1,CWc);
+label('Road (SSW), about 12 m',[W/2,0,PL.z1+2.4],'','s');
+
+// bays (v2) and cars
+const BX0 = 0.23, BX1 = 5.73;
+const carC = [0x6e7b8b,0xb24a3c,0xd7d4cc,0x3c4651,0x8aa0b0];
+V2.bays.forEach(([z0,z1,n],i) => {
+  box(G.stilt,BX0,BX1,.016,.026,z0+.02,z0+.07,0xf4f1ea);
+  box(G.stilt,BX0,BX1,.016,.026,z1-.07,z1-.02,0xf4f1ea);
+  const ev = n===4||n===5, vis = n===1;
+  if(ev||vis) box(G.stilt,BX0+.3,BX1-.3,.016,.024,z0+.2,z1-.2, ev?0x7bc08f:0x9fb8e0,.6);
+  label('P'+n+(ev?' EV':vis?' V':''),[2.0,.2,(z0+z1)/2],'','s');
+  const zc = (z0+z1)/2;
+  box(G.cars,.75,5.05,.18,.95,zc-.9,zc+.9,carC[i%5]);
+  box(G.cars,1.8,4.1,.95,1.45,zc-.78,zc+.78,0x2c333b,.9);
+});
+box(G.stilt,BX1,11.23,.016,.022,0,D,0xbdb8ae);
+label('Aisle 5.50 clear',[8.48,.2,7.5],'','s');
+
+// E strip (starts at the C column face 11.54)
+room(11.54,13.6,.3,3.3,0x9ec5ea,.55); label('Pump room',[12.55,1.4,1.8],'','s');
+room(13.75,15.14,.3,3.3,0xd8d3c8,.55); label('WC + store',[14.45,1.4,1.8],'','s');
+for(let i=0;i<6;i++){ const z = 3.8+i*.9; box(G.cars,11.8,13.6,.05,1.0,z,z+.45,0x45505c); }
+label('6 two-wheelers + 6 cycles',[13.3,1.3,6.2],'','s');
+room(11.54,14.1,9.3,11.0,0xbfe0f6,.35); label('Stilt lift lobby',[12.8,1.4,10.1],'','s');
+room(14.15,15.14,11.1,12.85,0xcfc7b8,.6); label('Chute / bin',[14.65,1.6,11.95],'','s');
+room(12.6,15.14,16.05,19.6,0xf6dc9a,.7); label('Meter room',[13.9,1.4,17.8],'','s');
+box(G.stilt,12.6,15.14,.013,.03,19.8,24.1,0xd9cff0,.9); label('Open lounge',[13.9,.5,22.0],'','s');
+room(13.0,15.14,24.3,26.6,0xf6b98f,.7); label('LPG bank',[14.1,1.4,25.4],'','s');
+box(G.stilt,11.6,12.5,.013,.15,15.9,D,0xa9d4ad); label('Walkway',[12.05,.4,23.5],'','s');
+const sf = 0xbdb7ab, nst = 9, rise = LV.F1/(nst*2);
+for(let i=0;i<nst;i++){ const x = 11.6+i*.3; box(G.stilt,x,x+.3,0,(i+1)*rise,13.05,14.4,sf); }
+box(G.stilt,14.3,15.1,0,nst*rise,13.05,15.75,sf);
+for(let i=0;i<nst;i++){ const x = 14.0-i*.3; box(G.stilt,x,x+.3,0,(nst+i+1)*rise,14.5,15.75,sf); }
+label('Stair',[12.8,1.8,13.7],'','s');
+box(G.stilt,11.6,13.9,0,.02,11.15,12.85,0x666666); label('Lift',[12.75,1.0,12.0],'','s');
+
+// front and rear setbacks
+box(G.stilt,5.73,11.23,0,.06,D,PL.z1-.2,0xb3ada1);
+for(let i=0;i<5;i++){ const z = D+.6+i*.7; box(G.stilt,6.4,10.6,.06,.07,z,z+.12,0xe9e5dc); }
+label('Ramp, crest +150',[8.48,.4,29.0],'','s');
+room(-1.0,4.0,27.9,30.65,0xf3c6c6,.35); box(G.stilt,.4,2.4,0,1.8,28.6,29.9,0x7f8c8d);
+label('Transformer yard',[1.5,2.8,29.3],'','s');
+room(12.8,14.3,28.3,29.8,0xe6e2da,.9); label('Cabin',[13.55,2.8,29.05],'','s');
+box(G.stilt,0,5.0,0,.05,-1.7,-.2,0x8fb1d6,.8); label('UG RWH 10 m³',[2.5,.4,-.95],'','s');
+box(G.stilt,6.5,9.5,.013,.05,.5,2.3,0x8fb1d6,.8); label('UG sump 8 kL',[8,.4,1.4],'','s');
+room(7.0,9.6,-1.75,-.65,0xf2b6b6,.3,1.8); label('DG (option)',[8.3,2.2,-1.2],'','s');
+box(G.stilt,10.3,12.2,0,.5,-1.75,-.8,0xb99c74);
+[13.3,14.8].forEach(x => { const m = new T.Mesh(new T.CylinderGeometry(.5,.5,.12,28), mat(0x9ec5ea)); m.position.set(x,.06,-1.3); G.stilt.add(m); });
+
+// service stacks on the outer faces
+[[-.12,5.62],[-.12,19.08],[W+.12,5.18],[W+.12,7.18],[W+.12,10.2],[W+.12,20.5],[W+.12,23.1],[W+.12,26.1]].forEach(([x,z]) => {
+  const m = new T.Mesh(new T.CylinderGeometry(.08,.08,LV.F1+.6,10), mat(0x7a4f9c)); m.position.set(x,(LV.F1+.6)/2,z); G.stacks.add(m);
+});
+
+// ---------- structure ----------
+const C_RC = 0xa8a296, C_CORE = 0x8b8579, C_BAND = 0x948d80, C_ST = 0x2f6db5;
+const [cx0,cx1,cz0,cz1] = V2.core;
+let OPT = 'rcc';
+function build(){
+  [G.cols,G.ceil,G.up].forEach(g => g.clear());
+  for(let i=labels.length-1;i>=0;i--) if(labels[i].grp==='c'||labels[i].grp==='u'){ labels[i].el.remove(); labels.splice(i,1); }
+  const steel = OPT==='steel';
+  V2.cols.forEach(c => {
+    const [x0,x1,z0,z1] = steel ? c.ss : c.s;
+    box(G.cols,x0,x1,0,LV.F1-PT,z0,z1,C_RC);
+    const L = Math.round(Math.max(x1-x0,z1-z0)*1000);
+    const heavy = L >= 600;
+    label(c.id+' 230×'+L,[(x0+x1)/2,LV.F1-PT+.25,(z0+z1)/2], heavy?'cH':'c','c');
+    const [u0,u1,w0,w1] = c.u;
+    if(steel && c.shs){ const h = (c.shs+.05)/2, mx = (u0+u1)/2, mz = (w0+w1)/2; box(G.up,mx-h,mx+h,LV.F1,LV.R,mz-h,mz+h,C_ST); }
+    else box(G.up,u0,u1,LV.F1,LV.R,w0,w1,C_RC);
+  });
+  // core: RC walls, lift/stair split
+  const cw = (a,b,c2,d2,top) => box(G.cols,a,b,0,top,c2,d2,C_CORE);
+  cw(cx0,cx1,cz0-.1,cz0+.1,LV.F1-PT); cw(cx0,cx1,cz1-.1,cz1+.1,LV.F1-PT); cw(cx1-.2,cx1,cz0,cz1,LV.F1-PT);
+  cw(13.95,14.15,cz0,12.95,LV.F1-PT); cw(cx0,14.15,12.9,13.05,LV.F1-PT);
+  [[cx0,cx1,cz0-.1,cz0+.1],[cx0,cx1,cz1-.1,cz1+.1],[cx1-.2,cx1,cz0,cz1],[cx0,cx0+.2,cz0,12.95],[13.95,14.15,cz0,12.95]].forEach(([a,b,c2,d2]) => box(G.up,a,b,LV.F1-PT,LV.R+1.4,c2,d2,C_CORE));
+  label('RC lift + stair core',[13.3,LV.R+1.9,13.4],'m','u');
+  // F1 PT flat plate (ceiling of the stilt)
+  const pl = box(G.ceil,0,W,LV.F1-PT,LV.F1,0,D,0xbab4a8,.35); edges(G.ceil,pl);
+  label('F1: 265 PT flat plate, 2.40 clear',[8.48,LV.F1,4],'m','ceil');
+  // upper floors: beams on the v2 wall lines, slabs
+  [LV.F2,LV.F3,LV.R].forEach(y => {
+    V2.beams.forEach(([x0,z0,x1,z1,w,k]) => {
+      const band = k==='band';
+      const d = steel ? (band?.30:.25) : (band?.275:.45), ww = steel ? (band?.14:.125) : w;
+      const top = steel ? y-.125 : y;
+      if(z0===z1) box(G.up,x0,x1,top-d,top,z0-ww/2,z0+ww/2, steel?C_ST:(band?C_BAND:C_RC));
+      else box(G.up,x0-ww/2,x0+ww/2,top-d,top,z0,z1, steel?C_ST:(band?C_BAND:C_RC));
+    });
+    const s = box(G.up,0,W,y-.125,y,0,D, steel?0x9db8d8:0xc8c3b9,.16); edges(G.up,s);
+  });
+  [['F1',LV.F1],['F2',LV.F2],['F3',LV.F3],['Roof',LV.R]].forEach(([n,y]) => label(n+' +'+y.toFixed(3),[-1.3,y,D+.6],'','u'));
+  vis();
+}
+
+// table
+document.getElementById('tab').innerHTML = V2.cols.map(c => {
+  const h = parseInt(c.ls.split('x')[1]) >= 600;
+  return '<tr><td><b>'+c.id+'</b></td><td>'+c.a+'</td><td></td><td class="'+(h?'h':'')+'">'+c.ls+'</td><td class="'+(h?'h':'')+'">'+c.lu+(c.g!=='M30'?' M40':'')+'</td><td>'+c.st+'</td></tr>';
+}).join('');
+// Pu column filled from area (same formula as the script, shown for reference)
+[...document.querySelectorAll('#tab tr')].forEach((tr,i) => { const c = V2.cols[i]; const f = c.id.match(/^[AD]/) ? (/^(A1|A7|D1|D4)$/.test(c.id)?1.5:1.25) : (/^(B1|B5|C1|C4)$/.test(c.id)?1.25:1.1); tr.children[2].textContent = Math.round(1.5*f*c.a*44); });
+
+// view state
+let VIEW = 'stilt';
+const chk = id => document.getElementById(id).checked;
+function vis(){
+  G.up.visible = VIEW==='both';
+  G.ceil.visible = VIEW==='both' || chk('t-ceil');
+  G.cars.visible = chk('t-car');
+  G.stacks.visible = chk('t-stk');
+  labelsEl.hidden = !chk('t-lab');
+}
+function press(ids,on){ ids.forEach(i => document.getElementById(i).setAttribute('aria-pressed', i===on)); }
+document.getElementById('v-stilt').onclick = () => { VIEW='stilt'; press(['v-stilt','v-both'],'v-stilt'); vis(); };
+document.getElementById('v-both').onclick = () => { VIEW='both'; press(['v-stilt','v-both'],'v-both'); vis(); };
+document.getElementById('o-rcc').onclick = () => { OPT='rcc'; press(['o-rcc','o-steel'],'o-rcc'); build(); };
+document.getElementById('o-steel').onclick = () => { OPT='steel'; press(['o-rcc','o-steel'],'o-steel'); build(); };
+['t-lab','t-ceil','t-car','t-stk'].forEach(i => document.getElementById(i).onchange = vis);
+const cams = { axo:[[-15,19,40],[W/2,1,D/2]], eye:[[8.48,1.6,D+9],[8.48,1.3,6]], top:[[W/2,58,D/2+.01],[W/2,0,D/2]] };
+function setCam(k){ cam.position.set(...cams[k][0]); ctl.target.set(...cams[k][1]); ctl.update(); }
+['axo','eye','top'].forEach(k => document.getElementById('c-'+k).onclick = () => setCam(k));
+function labelOn(l){
+  if(l.grp==='u') return VIEW==='both';
+  if(l.grp==='ceil') return G.ceil.visible;
+  return true;
+}
+const tmp = new T.Vector3();
+function resize(){ const w = stageEl.clientWidth, h = stageEl.clientHeight; renderer.setSize(w,h,false); cam.aspect = w/h; cam.updateProjectionMatrix(); }
+const ro = new ResizeObserver(resize); ro.observe(stageEl);
+function tick(){
+  ctl.update();
+  scene.background = new T.Color(css('--stage') || '#eef0f1');
+  renderer.render(scene,cam);
+  const w = stageEl.clientWidth, h = stageEl.clientHeight;
+  labels.forEach(l => {
+    tmp.copy(l.v).project(cam);
+    const on = labelOn(l) && tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05;
+    l.el.style.display = on ? '' : 'none';
+    if(on){ l.el.style.left = ((tmp.x+1)/2*w)+'px'; l.el.style.top = ((1-tmp.y)/2*h)+'px'; }
+  });
+  requestAnimationFrame(tick);
+}
+setCam('axo'); build(); resize(); tick();
+window.__am01 = {setCam, view:v=>document.getElementById('v-'+v).click(), opt:o=>document.getElementById('o-'+o).click()};
+}
+</script>
