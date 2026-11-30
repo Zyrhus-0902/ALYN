@@ -32,6 +32,7 @@ h2{font:700 20px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 10px}
 .lb.c{background:#1c1c1c;color:#fff}
 .lb.cH{background:var(--flag);color:#fff}
 .lb.m{color:var(--steel)}
+.lb.d{background:#8a5a2b;color:#fff}
 .tools{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--rule);font-size:13px;max-width:calc(100% - 24px)}
 .tools label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .cams{position:absolute;right:12px;top:12px}
@@ -77,6 +78,7 @@ ol li{margin-bottom:8px}
     <label><input type="checkbox" id="t-ceil"> F1 ceiling</label>
     <label><input type="checkbox" id="t-car" checked> Cars</label>
     <label><input type="checkbox" id="t-stk" checked> Service stacks</label>
+    <label><input type="checkbox" id="t-drn" checked> Chambers + drainage</label>
   </div>
   <div class="hint">Drag to orbit · right-drag to pan · scroll to zoom</div>
 </div>
@@ -95,6 +97,7 @@ ol li{margin-bottom:8px}
       <li class="fl">The F1 ceiling is a 265 post-tensioned flat plate with no beams, which keeps 2.40 clear everywhere. B-line spans are 7.8 to 7.9 m, so the engineer has to confirm the PT plate.</li>
       <li class="fl">B5 at the front corner narrows the aisle entrance to 5.27 m over 0.45 m. The gate is 5.5.</li>
       <li>The E strip starts at the C column face (X 11.54), so the 1.2 walkway, pump room and meter room each lose 0.23.</li>
+      <li>Chambers sit in the W and E setbacks, outside the stilt slab. The R and F bath stacks drop straight into the W chambers. Powder, kitchen and utility drop into the E chambers, and the kitchens go through two grease traps. Both runs meet across the front and leave from the final IC at the front E corner to the MCC sewer. A storm channel runs inside the compound wall, plus 6 earth pits.</li>
     </ol>
   </section>
 </div>
@@ -124,7 +127,7 @@ const sun = new T.DirectionalLight(0xffffff, 0.75);
 sun.position.set(-18,30,-10); sun.castShadow = true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
 Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:1,far:90});
 scene.add(sun);
-const G = {stilt:new T.Group(), cars:new T.Group(), stacks:new T.Group(), cols:new T.Group(), ceil:new T.Group(), up:new T.Group()};
+const G = {stilt:new T.Group(), cars:new T.Group(), stacks:new T.Group(), drain:new T.Group(), cols:new T.Group(), ceil:new T.Group(), up:new T.Group()};
 Object.values(G).forEach(g => scene.add(g));
 const mc = {};
 function mat(c,o){ o = o ?? 1; const k = c+'|'+o; return mc[k] || (mc[k] = new T.MeshStandardMaterial({color:c, roughness:.85, transparent:o<1, opacity:o, depthWrite:o>=.6})); }
@@ -197,6 +200,39 @@ box(G.stilt,10.3,12.2,0,.5,-1.75,-.8,0xb99c74);
   const m = new T.Mesh(new T.CylinderGeometry(.08,.08,LV.F1+.6,10), mat(0x7a4f9c)); m.position.set(x,(LV.F1+.6)/2,z); G.stacks.add(m);
 });
 
+// ---------- chambers and drainage (positions from stilt sheet S3) ----------
+{
+  const SEW = 0x8a5a2b, LID = 0x6b6f75, STORM = 0x4f97c9;
+  const xW = -0.74, xE = 16.12, yS = 0.03;
+  const run = (x0,z0,x1,z1,c,w) => { w = w||.14; if(z0===z1) box(G.drain,Math.min(x0,x1),Math.max(x0,x1),.005,yS,z0-w/2,z0+w/2,c); else box(G.drain,x0-w/2,x0+w/2,.005,yS,Math.min(z0,z1),Math.max(z0,z1),c); };
+  const chamber = (x,z,s,c) => { s = s||.6; box(G.drain,x-s/2,x+s/2,0,.09,z-s/2,z+s/2,c||0xe9e6df); box(G.drain,x-s/2+.06,x+s/2-.06,.09,.11,z-s/2+.06,z+s/2-.06,LID); };
+  // sewer runs: W setback, E setback, across the front, to the final IC
+  run(xW,.49,xW,27.28,SEW); run(xE,.49,xE,30.2,SEW); run(xW,27.28,xE,27.28,SEW);
+  // W chambers: R and F bath stacks drop straight in
+  [.49,5.62,9.87,12.39,15.22,19.11,27.28].forEach(z => chamber(xW,z));
+  [5.62,19.08].forEach(z => run(xW,z,-.12,z,SEW,.1));
+  // E chambers (powder, kitchen, utility stacks) and grease traps on the kitchen lines
+  [.49,5.18,10.47,15.82,20.51,26.1].forEach(z => chamber(xE,z));
+  [5.18,10.2,20.5,26.1].forEach(z => run(W+.12,z,xE,z,SEW,.1));
+  [7.18,23.09].forEach(z => { box(G.drain,xE-.35,xE+.35,0,.12,z-.45,z+.45,0xd9b77e); run(W+.12,z,xE-.35,z,SEW,.1); });
+  // final inspection chamber to the MCC sewer, at the front E corner
+  chamber(xE,30.2,.9,0xd8c6a8);
+  run(xE,30.2,xE,PL.z1+.6,SEW,.16);
+  // storm channel inside the compound wall, with RWPs at the building corners
+  const sx0 = PL.x0+.45, sx1 = PL.x1-.45, sz0 = PL.z0+.45, sz1 = PL.z1-.6;
+  run(sx0,sz0,sx1,sz0,STORM,.3); run(sx0,sz0,sx0,sz1,STORM,.3); run(sx1,sz0,sx1,sz1,STORM,.3);
+  [[-.15,-.15],[W+.15,-.15],[-.15,D+.15],[W+.15,D+.15],[-.15,13.5],[W+.15,15.9]].forEach(([x,z]) => { const m = new T.Mesh(new T.CylinderGeometry(.06,.06,LV.F1,10), mat(STORM)); m.position.set(x,LV.F1/2,z); G.drain.add(m); });
+  // earth pits
+  [[-1.04,2.98],[-1.04,13.98],[-1.04,23.5],[16.5,13.6],[16.5,18.2],[5.0,30.3]].forEach(([x,z]) => box(G.drain,x-.2,x+.2,0,.12,z-.2,z+.2,0xc0392b));
+  label('W chambers: bath stacks drop in',[xW,.5,12.4],'d','drn');
+  label('E chambers',[xE,.5,15.8],'d','drn');
+  label('Grease trap',[xE,.5,7.18],'d','drn');
+  label('Grease trap',[xE,.5,23.09],'d','drn');
+  label('Final IC to MCC sewer',[xE,.5,30.2],'d','drn');
+  label('Storm channel',[sx0,.4,-1.2],'d','drn');
+  label('Earth pit',[-1.04,.4,23.5],'d','drn');
+}
+
 // ---------- structure ----------
 const C_RC = 0xa8a296, C_CORE = 0x8b8579, C_BAND = 0x948d80, C_ST = 0x2f6db5;
 const [cx0,cx1,cz0,cz1] = V2.core;
@@ -255,6 +291,7 @@ function vis(){
   G.ceil.visible = VIEW==='both' || chk('t-ceil');
   G.cars.visible = chk('t-car');
   G.stacks.visible = chk('t-stk');
+  G.drain.visible = chk('t-drn');
   labelsEl.hidden = !chk('t-lab');
 }
 function press(ids,on){ ids.forEach(i => document.getElementById(i).setAttribute('aria-pressed', i===on)); }
@@ -262,13 +299,14 @@ document.getElementById('v-stilt').onclick = () => { VIEW='stilt'; press(['v-sti
 document.getElementById('v-both').onclick = () => { VIEW='both'; press(['v-stilt','v-both'],'v-both'); vis(); };
 document.getElementById('o-rcc').onclick = () => { OPT='rcc'; press(['o-rcc','o-steel'],'o-rcc'); build(); };
 document.getElementById('o-steel').onclick = () => { OPT='steel'; press(['o-rcc','o-steel'],'o-steel'); build(); };
-['t-lab','t-ceil','t-car','t-stk'].forEach(i => document.getElementById(i).onchange = vis);
+['t-lab','t-ceil','t-car','t-stk','t-drn'].forEach(i => document.getElementById(i).onchange = vis);
 const cams = { axo:[[-15,19,40],[W/2,1,D/2]], eye:[[8.48,1.6,D+9],[8.48,1.3,6]], top:[[W/2,58,D/2+.01],[W/2,0,D/2]] };
 function setCam(k){ cam.position.set(...cams[k][0]); ctl.target.set(...cams[k][1]); ctl.update(); }
 ['axo','eye','top'].forEach(k => document.getElementById('c-'+k).onclick = () => setCam(k));
 function labelOn(l){
   if(l.grp==='u') return VIEW==='both';
   if(l.grp==='ceil') return G.ceil.visible;
+  if(l.grp==='drn') return G.drain.visible;
   return true;
 }
 const tmp = new T.Vector3();
